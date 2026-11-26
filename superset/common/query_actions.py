@@ -174,13 +174,11 @@ def _get_full(
         result_format = query_context.result_format
         # For XLSX, convert the Athena CSV result via Lambda before signing
         if result_format == ChartDataResultFormat.XLSX:
-            xlsx_location = transform_csv_to_xlsx(output_location)
-            target_location = xlsx_location or output_location
+            target_location = transform_csv_to_xlsx(output_location)
         else:
             target_location = output_location
 
-        presigned_url = generate_presigned_url(target_location, result_format)
-        return {"output_location": presigned_url or target_location}
+        return {"output_location": generate_presigned_url(target_location, result_format)}
 
     df = payload["df"]
     status = payload["status"]

@@ -263,23 +263,19 @@ class QueryContextProcessor:
         ):
             from datetime import timedelta  # pylint: disable=import-outside-toplevel
 
-            try:
-                query_str_ext = self._qc_datasource.get_query_str_extended(
-                    query_object.to_dict()
-                )
-                s3_uri = engine_spec.get_remote_download_url(query_str_ext.sql)
-            except Exception as ex:  # pylint: disable=broad-except
-                logger.exception("Remote download failed, falling back to normal query")
-                s3_uri = None
-
-            if s3_uri:
-                return QueryResult(
-                    df=pd.DataFrame(),
-                    query=query_str_ext.sql,
-                    duration=timedelta(0),
-                    status="success",
-                    output_location=s3_uri,
-                )
+            # No fallback to the in-memory path: re-running the query under load
+            # doubles Athena pressure, so failures propagate to the caller.
+            query_str_ext = self._qc_datasource.get_query_str_extended(
+                query_object.to_dict()
+            )
+            s3_uri = engine_spec.get_remote_download_url(query_str_ext.sql)
+            return QueryResult(
+                df=pd.DataFrame(),
+                query=query_str_ext.sql,
+                duration=timedelta(0),
+                status="success",
+                output_location=s3_uri,
+            )
 
         # ------------------------------------------------------------------ #
         # Normal path                                                          #

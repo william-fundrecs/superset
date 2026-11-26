@@ -210,7 +210,7 @@ class AthenaEngineSpec(BaseEngineSpec):
     def get_remote_download_url(cls, sql: str) -> Optional[str]:
         """
         Submit *sql* to Athena via the workgroup and return the S3 URI of the
-        output CSV.  Returns None on failure.
+        output CSV.  Raises RemoteDownloadError on failure.
         """
         # pylint: disable=import-outside-toplevel
         from superset.utils.aws import run_query_and_get_s3_url

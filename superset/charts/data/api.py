@@ -52,6 +52,7 @@ from superset.exceptions import QueryObjectValidationError
 from superset.extensions import event_logger
 from superset.models.sql_lab import Query
 from superset.utils import json
+from superset.utils.aws import RemoteDownloadError
 from superset.utils.core import (
     create_zip,
     DatasourceType,
@@ -498,6 +499,8 @@ class ChartDataRestApi(ChartRestApi):
             return self.response_422(message=exc.message)
         except ChartDataQueryFailedError as exc:
             return self.response_400(message=exc.message)
+        except RemoteDownloadError as exc:
+            return self.response(exc.status, message=exc.message)
 
             # Log is_cached if extra payload callback is provided
         if add_extra_log_payload and result and "queries" in result:
